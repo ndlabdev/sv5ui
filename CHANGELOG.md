@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Editor** — the slash and mention popups no longer flash "No matches" while their items load. Recent Tiptap 3 releases open the popup before the items arrive; the popup now stays hidden until they do. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
 - **Editor** — the installation docs and the README list `valibot`, which the link, image and YouTube dialogs import. Without it the build only warns, and the page fails with `Could not resolve "valibot"`. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
 
 ## [2.11.0] - 2026-11-16

@@ -1258,8 +1258,9 @@ describe('Editor', () => {
                 return el as HTMLElement
             })
 
-            const options = popup.querySelectorAll('[role="option"]')
-            expect(options.length).toBeGreaterThan(0)
+            await vi.waitFor(() =>
+                expect(popup.querySelectorAll('[role="option"]').length).toBeGreaterThan(0)
+            )
 
             const selected = popup.querySelectorAll('[role="option"][aria-selected="true"]')
             expect(selected.length).toBe(1)
@@ -1275,6 +1276,89 @@ describe('Editor', () => {
             expect(activeId).toBeTruthy()
             expect(popup.querySelector(`#${activeId}`)).not.toBeNull()
             expect(popup.querySelector(`#${activeId}`)?.getAttribute('aria-selected')).toBe('true')
+        })
+
+        it('hides the slash popup instead of showing "No matches" while commands load', async () => {
+            let api: EditorApi | undefined
+            render(Editor, {
+                slash: true,
+                get api() {
+                    return api
+                },
+                set api(v: EditorApi | undefined) {
+                    api = v
+                }
+            })
+            await vi.waitFor(() => expect(api?.editor).not.toBeNull())
+
+            api!.editor!.chain().focus().insertContent('/').run()
+
+            const popup = document.querySelector<HTMLElement>('[data-editor-slash-popup]')
+            if (popup && popup.querySelectorAll('[role="option"]').length === 0) {
+                expect(popup.hidden).toBe(true)
+            }
+            await vi.waitFor(() => {
+                const shown = document.querySelector<HTMLElement>('[data-editor-slash-popup]')!
+                expect(shown.hidden).toBe(false)
+                expect(shown.querySelectorAll('[role="option"]').length).toBeGreaterThan(0)
+            })
+        })
+
+        it('hides the mention popup instead of showing "No matches" while mentions load', async () => {
+            let api: EditorApi | undefined
+            let resolveMentions: (items: { id: string; label: string }[]) => void = () => {}
+            render(Editor, {
+                onMention: () =>
+                    new Promise((resolve) => {
+                        resolveMentions = resolve
+                    }),
+                get api() {
+                    return api
+                },
+                set api(v: EditorApi | undefined) {
+                    api = v
+                }
+            })
+            await vi.waitFor(() => expect(api?.editor).not.toBeNull())
+
+            api!.editor!.chain().focus().insertContent('@').run()
+
+            const popup = await vi.waitFor(() => {
+                const el = document.querySelector<HTMLElement>('[data-editor-mention-popup]')
+                expect(el).not.toBeNull()
+                return el!
+            })
+            await new Promise((resolve) => setTimeout(resolve, 50))
+            expect(popup.hidden).toBe(true)
+            expect(popup.textContent).not.toContain('No matches')
+
+            resolveMentions([{ id: 'alice', label: 'Alice' }])
+            await vi.waitFor(() => {
+                expect(popup.hidden).toBe(false)
+                expect(popup.textContent).toContain('Alice')
+            })
+        })
+
+        it('shows "No matches" once mentions load empty', async () => {
+            let api: EditorApi | undefined
+            render(Editor, {
+                onMention: async () => [],
+                get api() {
+                    return api
+                },
+                set api(v: EditorApi | undefined) {
+                    api = v
+                }
+            })
+            await vi.waitFor(() => expect(api?.editor).not.toBeNull())
+
+            api!.editor!.chain().focus().insertContent('@').run()
+
+            await vi.waitFor(() => {
+                const popup = document.querySelector<HTMLElement>('[data-editor-mention-popup]')!
+                expect(popup.hidden).toBe(false)
+                expect(popup.textContent).toContain('No matches')
+            })
         })
 
         it('mention popup exposes role=option, aria-selected, and editor aria-activedescendant', async () => {
