@@ -179,6 +179,7 @@ Swap `zod` for `valibot`, `yup`, or `joi` — the API is identical.
 | `tailwindcss`                     | `^4.0.0`  | Yes                        |
 | `zod` / `valibot` / `yup` / `joi` | —         | Optional (form validation) |
 | `@tiptap/*`, `tiptap-markdown`    | `^3.0.0`  | Optional (`Editor`)        |
+| `valibot`                         | `^1.0.0`  | Optional (`Editor`)        |
 | `@tanstack/charts`                | `^1.5.0`  | Optional (`Chart`)         |
 
 ## Support
