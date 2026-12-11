@@ -1,0 +1,40 @@
+name: Tiptap latest
+
+on:
+    schedule:
+        - cron: '0 3 * * 1'
+    workflow_dispatch:
+
+jobs:
+    editor:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: ./.github/actions/setup
+
+            - name: Upgrade Tiptap to the latest release
+              run: pnpm update --latest -w "@tiptap/*" tiptap-markdown
+
+            - name: Show the versions under test
+              run: pnpm list --depth 0 "@tiptap/*" tiptap-markdown
+
+            - name: Fail on mismatched Tiptap peers
+              run: |
+                  pnpm install --resolution-only 2>&1 | tee peers.log
+                  if grep -q "unmet peer @tiptap" peers.log; then
+                      echo "::error::Tiptap packages resolved to mismatched versions"
+                      exit 1
+                  fi
+
+            - name: Install Playwright browsers
+              timeout-minutes: 5
+              run: pnpm exec playwright install --with-deps --only-shell chromium
+
+            - name: Type check
+              run: pnpm check
+
+            - name: Test the Editor
+              run: pnpm exec vitest run src/lib/components/Editor

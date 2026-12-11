@@ -11,6 +11,7 @@ let mentionSeq = 0
 
 interface SuggestionRef {
     items: MentionItem[]
+    loading: boolean
     selectedIndex: number
     popupEl: HTMLElement | null
     listEl: HTMLElement | null
@@ -35,7 +36,9 @@ function createPopup(): HTMLElement {
 function renderItems(state: SuggestionRef): void {
     if (!state.listEl) return
     state.listEl.innerHTML = ''
+    if (state.popupEl) state.popupEl.hidden = state.loading && state.items.length === 0
     if (state.items.length === 0) {
+        if (state.loading) return
         const empty = document.createElement('div')
         empty.className = 'px-3 py-2 text-sm text-on-surface-variant'
         empty.textContent = 'No matches'
@@ -122,6 +125,7 @@ export function buildMentionSuggestion(
 
                     state = {
                         items: props.items as MentionItem[],
+                        loading: props.loading === true,
                         selectedIndex: 0,
                         popupEl,
                         listEl,
@@ -158,6 +162,7 @@ export function buildMentionSuggestion(
                 onUpdate: (props: SuggestionProps) => {
                     if (!state) return
                     state.items = props.items as MentionItem[]
+                    state.loading = props.loading === true
                     state.selectedIndex = 0
                     renderItems(state)
                 },

@@ -4,13 +4,14 @@
 
     interface Props {
         items: SlashCommand[]
+        loading: boolean
         selectedIndex: number
         onPick: (index: number) => void
         listboxId: string
         optionIdPrefix: string
     }
 
-    let { items, selectedIndex, onPick, listboxId, optionIdPrefix }: Props = $props()
+    let { items, loading, selectedIndex, onPick, listboxId, optionIdPrefix }: Props = $props()
 
     let listEl: HTMLDivElement | null = $state(null)
 
@@ -30,6 +31,7 @@
     role="listbox"
     aria-label="Slash commands"
     data-editor-slash-popup
+    hidden={loading && items.length === 0}
     class="max-h-72 max-w-80 min-w-64 overflow-y-auto rounded-lg border border-outline-variant bg-surface py-1 shadow-lg"
 >
     {#if items.length === 0}
