@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-15
+
 ### Added
 
 - `getComponentConfig` is exported, so packages that build on sv5ui read what `defineConfig()` sets under their own name. Its cache now also keys on the defaults object, so two packages that share a name each get their own defaults. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
@@ -553,7 +555,8 @@ New SSR-safe Svelte 5 hooks:
 - Tailwind CSS 4 + Tailwind Variants integration
 - bits-ui and Vaul Svelte headless primitives
 
-[Unreleased]: https://github.com/ndlabdev/sv5ui/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/ndlabdev/sv5ui/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/ndlabdev/sv5ui/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/ndlabdev/sv5ui/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/ndlabdev/sv5ui/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/ndlabdev/sv5ui/compare/v2.8.0...v2.9.0
