@@ -71,7 +71,7 @@ export type UIConfig = {
 // ==================== GLOBAL STATE ====================
 
 let globalConfig: UIConfig = {}
-let cachedConfigs: Record<string, unknown> = {}
+let cachedConfigs = new Map<string, WeakMap<object, unknown>>()
 
 // ==================== PUBLIC API ====================
 
@@ -80,7 +80,7 @@ let cachedConfigs: Record<string, unknown> = {}
  */
 export function defineConfig(config: UIConfig): void {
     globalConfig = config
-    cachedConfigs = {}
+    cachedConfigs = new Map()
 }
 
 /**
@@ -95,7 +95,7 @@ export function getConfig(): UIConfig {
  */
 export function resetConfig(): void {
     globalConfig = {}
-    cachedConfigs = {}
+    cachedConfigs = new Map()
 }
 
 // ==================== COMPONENT CONFIG GETTER ====================
@@ -129,23 +129,43 @@ function deepMerge<T extends Record<string, unknown>>(target: T, source: DeepPar
 }
 
 /**
- * Get merged config for a component (memoized).
- * Each component passes its own defaults, so config.ts doesn't import any variant files.
- * This enables proper tree-shaking: unused components are excluded from the bundle.
- * @internal
+ * Get the defaults of a component merged with what `defineConfig()` set under its name.
+ *
+ * Packages that build on sv5ui call it with their own name and defaults, so one
+ * `defineConfig()` call configures them too. The result is cached per name and
+ * per `defaults` object until the next `defineConfig()` or `resetConfig()`, so two
+ * packages that use the same name with different defaults each get their own.
+ *
+ * @example
+ * ```ts
+ * import { getComponentConfig } from 'sv5ui'
+ *
+ * const config = getComponentConfig('editor', {
+ *     defaultVariants: { variant: 'outline' },
+ *     slots: {} as Partial<Record<'root' | 'toolbar', string>>
+ * })
+ * ```
  */
 export function getComponentConfig<T extends Record<string, unknown>>(
     component: string,
     defaults: T
 ): T {
-    if (!(component in cachedConfigs)) {
-        const userConfig = globalConfig[component]
-        cachedConfigs[component] = userConfig
-            ? (deepMerge(
-                  defaults as Record<string, unknown>,
-                  userConfig as DeepPartial<Record<string, unknown>>
-              ) as T)
-            : defaults
+    let byDefaults = cachedConfigs.get(component)
+    if (!byDefaults) {
+        byDefaults = new WeakMap()
+        cachedConfigs.set(component, byDefaults)
     }
-    return cachedConfigs[component] as T
+    if (!byDefaults.has(defaults)) {
+        const userConfig = globalConfig[component]
+        byDefaults.set(
+            defaults,
+            userConfig
+                ? deepMerge(
+                      defaults as Record<string, unknown>,
+                      userConfig as DeepPartial<Record<string, unknown>>
+                  )
+                : defaults
+        )
+    }
+    return byDefaults.get(defaults) as T
 }

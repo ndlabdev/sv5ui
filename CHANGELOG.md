@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `getComponentConfig` is exported, so packages that build on sv5ui read what `defineConfig()` sets under their own name. Its cache now also keys on the defaults object, so two packages that share a name each get their own defaults. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
+
 ### Fixed
 
 - **Editor** — the slash and mention popups no longer flash "No matches" while their items load. Recent Tiptap 3 releases open the popup before the items arrive; the popup now stays hidden until they do. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
