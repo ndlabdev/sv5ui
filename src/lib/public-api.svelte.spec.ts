@@ -21,8 +21,11 @@ describe('public API', () => {
     })
 
     describe('configuration', () => {
-        it.each(['defineConfig', 'resetConfig'] as const)('should expose %s', (name) => {
-            expect(typeof sv5ui[name]).toBe('function')
-        })
+        it.each(['defineConfig', 'resetConfig', 'getComponentConfig'] as const)(
+            'should expose %s',
+            (name) => {
+                expect(typeof sv5ui[name]).toBe('function')
+            }
+        )
     })
 })

@@ -1,5 +1,5 @@
 import '../../../routes/layout.css'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { render } from 'vitest-browser-svelte'
 import DateRangePicker from './DateRangePicker.svelte'
 import DateRangePickerFormTestWrapper from './DateRangePickerFormTestWrapper.svelte'
@@ -854,6 +854,11 @@ describe('DateRangePicker', () => {
 
     describe('popover anchor', () => {
         it('aligns the calendar with the start of the field instead of the trigger icon', async () => {
+            vi.useFakeTimers({ toFake: ['Date'] })
+            vi.setSystemTime(new Date('2026-11-15T10:00:00'))
+            onTestFinished(() => {
+                vi.useRealTimers()
+            })
             const { container } = render(DateRangePicker)
             container.style.paddingLeft = '48px'
             await vi.waitFor(() => expect(getTrigger()).not.toBeNull())

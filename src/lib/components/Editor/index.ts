@@ -24,13 +24,16 @@
  *   @tiptap/extension-typography \
  *   @tiptap/extension-youtube \
  *   @tiptap/suggestion \
- *   tiptap-markdown
+ *   tiptap-markdown \
+ *   valibot
  * ```
  *
  * (`npm add` / `yarn add` work equally well.)
  *
- * All 18 packages must be installed even if you only enable a subset of
+ * All 19 packages must be installed even if you only enable a subset of
  * features — missing peers fail at runtime with module-resolution errors.
+ * `valibot` validates the link, image and YouTube URL dialogs; without it the
+ * build only warns, and the page fails with `Could not resolve "valibot"`.
  * Most extensions are imported eagerly, but the heaviest optional ones load
  * on demand: `tiptap-markdown` (only with `output="markdown"`) and the table
  * packages (only with `tables`) are pulled in via dynamic `import()`, so your

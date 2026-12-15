@@ -171,6 +171,7 @@ interface PopupHandle {
     component: MountedComponent
     state: {
         items: SlashCommand[]
+        loading: boolean
         selectedIndex: number
         onPick: (i: number) => void
         listboxId: string
@@ -201,6 +202,7 @@ function buildSuggestionRender() {
             range: Range
             clientRect?: (() => DOMRect | null) | null
             items: SlashCommand[]
+            loading?: boolean
             command: (cmd: SlashCommand) => void
         }) => {
             if (typeof document === 'undefined') return
@@ -217,6 +219,7 @@ function buildSuggestionRender() {
 
             const state = $state({
                 items: props.items,
+                loading: props.loading === true,
                 selectedIndex: 0,
                 listboxId,
                 optionIdPrefix,
@@ -272,9 +275,10 @@ function buildSuggestionRender() {
             }
         },
 
-        onUpdate: (props: { items: SlashCommand[] }) => {
+        onUpdate: (props: { items: SlashCommand[]; loading?: boolean }) => {
             if (!handle) return
             handle.state.items = props.items
+            handle.state.loading = props.loading === true
             handle.state.selectedIndex = 0
         },
 

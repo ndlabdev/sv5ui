@@ -78,5 +78,5 @@ export * from './components/Tree/index.js'
 export * from './hooks/index.js'
 
 // Configuration
-export { defineConfig, resetConfig } from './config.js'
+export { defineConfig, resetConfig, getComponentConfig } from './config.js'
 export type { UIConfig } from './config.js'
