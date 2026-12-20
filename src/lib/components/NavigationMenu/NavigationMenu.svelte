@@ -723,6 +723,7 @@
                             'origin-left data-[state=open]:animate-[zoom-in_150ms_ease] data-[state=closed]:animate-[zoom-out_150ms_ease_forwards]'
                     }}
                 >
+                    <!-- svelte-ignore a11y_no_static_element_interactions -->
                     <span
                         class={linkClass(item)}
                         onpointerenter={() => openFlyout(iv)}
@@ -735,6 +736,7 @@
                         {@render linkBody(item, index, false, false)}
                     </span>
                     {#snippet content()}
+                        <!-- svelte-ignore a11y_no_static_element_interactions -->
                         <div
                             class="min-w-52 p-1"
                             onpointerenter={() => clearTimeout(flyoutTimer)}

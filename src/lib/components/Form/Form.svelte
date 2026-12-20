@@ -77,8 +77,7 @@
             getSchema: () => schema as FormSchema | undefined,
             getCustomValidate: () =>
                 customValidate as
-                    | ((s: unknown) => ReturnType<NonNullable<typeof customValidate>>)
-                    | undefined,
+                    ((s: unknown) => ReturnType<NonNullable<typeof customValidate>>) | undefined,
             getValidateOn: () => validateOn,
             getValidateOnInputDelay: () => validateOnInputDelay,
             getDisabled: () => disabled,
