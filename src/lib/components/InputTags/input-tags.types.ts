@@ -11,8 +11,7 @@ import type { BadgeProps } from '../Badge/badge.types.js'
  * leading/trailing slots shared with `<Input>`.
  */
 export type InputTagsUISlots =
-    | Exclude<InputTagsSlots, 'tagSize'>
-    | Exclude<InputSlots, 'root' | 'base' | 'leadingAvatarSize'>
+    Exclude<InputTagsSlots, 'tagSize'> | Exclude<InputSlots, 'root' | 'base' | 'leadingAvatarSize'>
 
 export type InputTagsProps = Omit<
     HTMLInputAttributes,

@@ -294,6 +294,7 @@
     })
 </script>
 
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class={classes.root} onpointerdown={handleRootPointerDown}>
     {#if leadingSlot}
         <span class={classes.leading}>

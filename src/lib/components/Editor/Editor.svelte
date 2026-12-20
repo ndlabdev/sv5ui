@@ -90,8 +90,7 @@
 
     function getMarkdownStorage(ed: Editor): { getMarkdown?: () => string } | undefined {
         return (ed.storage as unknown as Record<string, unknown>).markdown as
-            | { getMarkdown?: () => string }
-            | undefined
+            { getMarkdown?: () => string } | undefined
     }
 
     const hasError = $derived(
