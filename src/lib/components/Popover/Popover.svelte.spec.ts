@@ -345,7 +345,7 @@ describe('Popover', () => {
                 host.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING
             ).toBeTruthy()
             expect(host.parentElement!.lastElementChild).not.toBe(host)
-            expect(zIndex(host)).toBeGreaterThan(zIndex(layer))
+            await vi.waitFor(() => expect(zIndex(host)).toBeGreaterThan(zIndex(layer)))
         })
 
         it('removes the portal host once closed', async () => {

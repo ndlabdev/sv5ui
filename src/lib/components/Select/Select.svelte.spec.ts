@@ -67,7 +67,7 @@ describe('Select', () => {
     describe('dropdown interaction', () => {
         it('should open dropdown on click', async () => {
             render(Select, { items: defaultItems, portal: false })
-            await page.getByRole('button', { name: '' }).first().click()
+            await page.elementLocator(getTrigger()!).click()
             await vi.waitFor(() => {
                 const options = document.querySelectorAll('[role="option"]')
                 expect(options.length).toBeGreaterThan(0)

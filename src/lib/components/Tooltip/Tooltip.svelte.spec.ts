@@ -366,6 +366,11 @@ describe('Tooltip', () => {
 describe('Tooltip around a focusable child', () => {
     const markup = (html: string) => createRawSnippet(() => ({ render: () => html }))
     const content = () => document.querySelector('[data-tooltip-content]') as HTMLElement | null
+    const descriptions = (el: HTMLElement) =>
+        (el.getAttribute('aria-describedby') ?? '')
+            .split(' ')
+            .filter(Boolean)
+            .map((id) => document.getElementById(id)?.textContent?.trim() ?? `#${id}`)
 
     function setup(html: string, props: Record<string, unknown> = {}) {
         const before = document.createElement('input')
@@ -396,7 +401,7 @@ describe('Tooltip around a focusable child', () => {
         before.focus()
         await userEvent.keyboard('{Tab}')
         await vi.waitFor(() => expect(content()).not.toBeNull())
-        await vi.waitFor(() => expect(button.getAttribute('aria-describedby')).toBe(content()!.id))
+        await vi.waitFor(() => expect(descriptions(button)).toEqual(['Bold']))
         expect(trigger.hasAttribute('aria-describedby')).toBe(false)
         await userEvent.keyboard('{Tab}')
         await vi.waitFor(() => expect(content()).toBeNull())
@@ -410,9 +415,7 @@ describe('Tooltip around a focusable child', () => {
         const button = trigger.querySelector('button')!
         before.focus()
         await userEvent.keyboard('{Tab}')
-        await vi.waitFor(() =>
-            expect(button.getAttribute('aria-describedby')).toBe(`hint ${content()!.id}`)
-        )
+        await vi.waitFor(() => expect(descriptions(button)).toEqual(['#hint', 'Bold']))
         await userEvent.keyboard('{Tab}')
         await vi.waitFor(() => expect(button.getAttribute('aria-describedby')).toBe('hint'))
     })
@@ -439,6 +442,6 @@ describe('Tooltip around a focusable child', () => {
         await userEvent.keyboard('{Tab}')
         expect(document.activeElement).toBe(trigger)
         await vi.waitFor(() => expect(content()).not.toBeNull())
-        expect(trigger.getAttribute('aria-describedby')).toBe(content()!.id)
+        await vi.waitFor(() => expect(descriptions(trigger)).toEqual(['Bold']))
     })
 })
