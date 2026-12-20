@@ -151,6 +151,17 @@ describe('ImageCropper', () => {
             expect(getButton('Rotate right')!.closest('[data-tooltip-trigger]')).not.toBeNull()
         })
 
+        it('should give each toolbar button a single tab stop', async () => {
+            await renderLoaded()
+            const triggers = Array.from(document.querySelectorAll('[data-tooltip-trigger]'))
+
+            expect(triggers.length).toBeGreaterThan(0)
+            for (const trigger of triggers) {
+                await vi.waitFor(() => expect(trigger.hasAttribute('tabindex')).toBe(false))
+                expect(trigger.querySelector('button')).not.toBeNull()
+            }
+        })
+
         it('should render only the requested toolbar items', async () => {
             await renderLoaded({ toolbar: ['reset'] })
 

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Editor** — images whose `src` is not `http(s)`, relative or a raster `data:image/*` URI are dropped wherever content enters the editor: the initial `value`, `api.setValue`, `api.insert`, paste, drop, and HTML or JSON alike. Before, only uploads were checked, so `<img src="javascript:...">` or an SVG data URI loaded through `value` or a paste stayed in the output. ([#270](https://github.com/ndlabdev/sv5ui/issues/270))
+- **Tooltip** — a tooltip around a button or link no longer adds a tab stop of its own. Its wrapper was focusable too, so each control took two presses of Tab, and the tooltip closed as soon as focus reached the control. The wrapper now stays out of the tab order, the tooltip opens when the control inside gets keyboard focus (`ignoreNonKeyboardFocus` included), and the control is described by it through `aria-describedby`, added to any value it already has. A tooltip around non-focusable content, such as an icon or text, stays reachable as before. This fixes the controls of **Lightbox** and **ImageCropper**, collapsed **NavigationMenu** links and the toolbar of `sv5ui/editor`. ([#269](https://github.com/ndlabdev/sv5ui/issues/269))
+- **Popover** — around a button or link, `aria-haspopup` and `aria-expanded` are on that control instead of the wrapper, so screen readers announce that it opens a popover and whether it is open. Opening with Enter, Space or a click, and closing with Escape, work as before. ([#271](https://github.com/ndlabdev/sv5ui/issues/271))
 
 ## [2.12.0] - 2026-12-15
 

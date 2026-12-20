@@ -49,6 +49,18 @@ describe('Lightbox', () => {
             await vi.waitFor(() => expect(getOverlay()).not.toBeNull())
         })
 
+        it('should give each viewer control a single tab stop', async () => {
+            render(Lightbox, { slides, open: true })
+            await vi.waitFor(() => expect(getContent()).not.toBeNull())
+            const triggers = Array.from(getContent()!.querySelectorAll('[data-tooltip-trigger]'))
+
+            expect(triggers.length).toBeGreaterThan(0)
+            for (const trigger of triggers) {
+                await vi.waitFor(() => expect(trigger.hasAttribute('tabindex')).toBe(false))
+                expect(trigger.querySelector('button')).not.toBeNull()
+            }
+        })
+
         it('should show the counter when multiple slides', async () => {
             render(Lightbox, { slides, open: true })
             await expect.element(page.getByText('1 / 3')).toBeVisible()
