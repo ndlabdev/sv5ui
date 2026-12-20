@@ -1,5 +1,6 @@
 import { Extension, type AnyExtension } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextAlign from '@tiptap/extension-text-align'
@@ -12,6 +13,7 @@ import { DragHandle } from '@tiptap/extension-drag-handle'
 import type { SuggestionOptions } from '@tiptap/suggestion'
 import type { SlashCommand } from './editor.types.js'
 import { buildSlashExtension } from './editor.slash.svelte.js'
+import { isSafeImageSrc } from './editor.schemas.js'
 
 export type ImageFileDropHandler = (files: File[], position?: number) => void
 
@@ -111,8 +113,87 @@ function buildCore(options: BuildExtensionsOptions): AnyExtension[] {
     ]
 }
 
+const safeImageKey = new PluginKey('sv5uiSafeImage')
+
+function isUnsafeImage(node: ProseMirrorNode): boolean {
+    return node.type.name === 'image' && !isSafeImageSrc(String(node.attrs.src ?? ''))
+}
+
+function removeUnsafeImages(state: EditorState, from: number, to: number): Transaction | null {
+    const positions: number[] = []
+    state.doc.nodesBetween(from, to, (node, pos) => {
+        if (isUnsafeImage(node)) positions.push(pos)
+    })
+    if (positions.length === 0) return null
+    const tr = state.tr
+    for (const pos of positions.reverse()) {
+        const node = tr.doc.nodeAt(pos)
+        if (node) tr.delete(pos, pos + node.nodeSize)
+    }
+    return tr.setMeta('addToHistory', false)
+}
+
+interface ContentNode {
+    type?: string
+    attrs?: Record<string, unknown>
+    content?: unknown
+}
+
+function isUnsafeImageJSON(value: unknown): boolean {
+    const node = value as ContentNode | null
+    return node?.type === 'image' && !isSafeImageSrc(String(node.attrs?.src ?? ''))
+}
+
+export function withoutUnsafeImages<T>(content: T): T {
+    if (Array.isArray(content)) {
+        return content
+            .filter((child) => !isUnsafeImageJSON(child))
+            .map((child) => withoutUnsafeImages(child)) as T
+    }
+    const node = content as ContentNode | null
+    if (node && typeof node === 'object' && Array.isArray(node.content)) {
+        return { ...node, content: withoutUnsafeImages(node.content) } as T
+    }
+    return content
+}
+
+function changedRange(before: EditorState, after: EditorState): [number, number] | null {
+    const start = before.doc.content.findDiffStart(after.doc.content)
+    if (start === null) return null
+    const end = before.doc.content.findDiffEnd(after.doc.content)
+    return [start, Math.max(start, end?.b ?? after.doc.content.size)]
+}
+
+export const SafeImage = Image.extend({
+    parseHTML() {
+        return (this.parent?.() ?? []).map((rule) => ({
+            ...rule,
+            getAttrs: (element: HTMLElement) =>
+                isSafeImageSrc(element.getAttribute('src') ?? '') ? null : false
+        }))
+    },
+
+    addProseMirrorPlugins() {
+        return [
+            ...(this.parent?.() ?? []),
+            new Plugin({
+                key: safeImageKey,
+                appendTransaction: (transactions, before, after) => {
+                    if (!transactions.some((tr) => tr.docChanged)) return null
+                    const range = changedRange(before, after)
+                    return range ? removeUnsafeImages(after, range[0], range[1]) : null
+                }
+            })
+        ]
+    },
+
+    onBeforeCreate() {
+        this.editor.options.content = withoutUnsafeImages(this.editor.options.content)
+    }
+})
+
 function buildImageExt(): AnyExtension {
-    return Image.configure({
+    return SafeImage.configure({
         inline: false,
         allowBase64: true,
         HTMLAttributes: { class: 'sv5ui-editor-image' }
