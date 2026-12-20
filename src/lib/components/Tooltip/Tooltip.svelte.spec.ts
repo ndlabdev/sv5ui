@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { render } from 'vitest-browser-svelte'
+import { userEvent } from 'vitest/browser'
+import { createRawSnippet } from 'svelte'
 import Tooltip from './TooltipTestWrapper.svelte'
+import TooltipComponent from './Tooltip.svelte'
 
 describe('Tooltip', () => {
     // Helper: query inside the portal (document.body) since Tooltip portals its content
@@ -357,5 +360,85 @@ describe('Tooltip', () => {
                 expect(content!.getAttribute('data-align')).toBe('start')
             })
         })
+    })
+})
+
+describe('Tooltip around a focusable child', () => {
+    const markup = (html: string) => createRawSnippet(() => ({ render: () => html }))
+    const content = () => document.querySelector('[data-tooltip-content]') as HTMLElement | null
+
+    function setup(html: string, props: Record<string, unknown> = {}) {
+        const before = document.createElement('input')
+        document.body.prepend(before)
+        onTestFinished(() => before.remove())
+        const view = render(TooltipComponent, {
+            text: 'Bold',
+            delayDuration: 0,
+            children: markup(html),
+            ...props
+        })
+        const trigger = view.container.querySelector('[data-tooltip-trigger]') as HTMLElement
+        return { before, trigger }
+    }
+
+    it('adds no tab stop of its own', async () => {
+        const { before, trigger } = setup('<button type="button">B</button>')
+        const button = trigger.querySelector('button')!
+        await vi.waitFor(() => expect(trigger.hasAttribute('tabindex')).toBe(false))
+        before.focus()
+        await userEvent.keyboard('{Tab}')
+        expect(document.activeElement).toBe(button)
+    })
+
+    it('opens on keyboard focus of the child and describes it', async () => {
+        const { before, trigger } = setup('<button type="button">B</button>')
+        const button = trigger.querySelector('button')!
+        before.focus()
+        await userEvent.keyboard('{Tab}')
+        await vi.waitFor(() => expect(content()).not.toBeNull())
+        await vi.waitFor(() => expect(button.getAttribute('aria-describedby')).toBe(content()!.id))
+        expect(trigger.hasAttribute('aria-describedby')).toBe(false)
+        await userEvent.keyboard('{Tab}')
+        await vi.waitFor(() => expect(content()).toBeNull())
+        expect(button.hasAttribute('aria-describedby')).toBe(false)
+    })
+
+    it('keeps an existing aria-describedby on the child', async () => {
+        const { before, trigger } = setup(
+            '<button type="button" aria-describedby="hint">B</button>'
+        )
+        const button = trigger.querySelector('button')!
+        before.focus()
+        await userEvent.keyboard('{Tab}')
+        await vi.waitFor(() =>
+            expect(button.getAttribute('aria-describedby')).toBe(`hint ${content()!.id}`)
+        )
+        await userEvent.keyboard('{Tab}')
+        await vi.waitFor(() => expect(button.getAttribute('aria-describedby')).toBe('hint'))
+    })
+
+    it('opens on keyboard focus but not on click with ignoreNonKeyboardFocus', async () => {
+        const { before, trigger } = setup('<button type="button">B</button>', {
+            ignoreNonKeyboardFocus: true
+        })
+        const button = trigger.querySelector('button')!
+        before.focus()
+        await userEvent.keyboard('{Tab}')
+        await vi.waitFor(() => expect(content()).not.toBeNull())
+        before.focus()
+        await vi.waitFor(() => expect(content()).toBeNull())
+        await userEvent.click(button)
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        expect(content()).toBeNull()
+    })
+
+    it('stays reachable with the keyboard around non-focusable content', async () => {
+        const { before, trigger } = setup('<span>?</span>')
+        expect(trigger.getAttribute('tabindex')).toBe('0')
+        before.focus()
+        await userEvent.keyboard('{Tab}')
+        expect(document.activeElement).toBe(trigger)
+        await vi.waitFor(() => expect(content()).not.toBeNull())
+        expect(trigger.getAttribute('aria-describedby')).toBe(content()!.id)
     })
 })

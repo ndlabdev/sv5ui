@@ -9,8 +9,13 @@
     import { popoverVariants, popoverDefaults } from './popover.variants.js'
     import { getComponentConfig } from '../../config.js'
     import PortalScope from '../../internal/PortalScope.svelte'
+    import { forwardTrigger, wrapperProps } from '../../internal/triggerChild.js'
+
+    const MOVED_ATTRIBUTES = ['aria-haspopup', 'aria-expanded', 'aria-controls'] as const
 
     const config = getComponentConfig('popover', popoverDefaults)
+
+    let triggerChild: HTMLElement | null = $state(null)
 
     let {
         ref = $bindable(null),
@@ -136,7 +141,16 @@
     {#if children}
         <Popover.Trigger>
             {#snippet child({ props })}
-                <span {...props} class={[className]}>
+                <span
+                    {...wrapperProps(props, MOVED_ATTRIBUTES, triggerChild !== null)}
+                    class={[className]}
+                    {@attach forwardTrigger(
+                        props,
+                        MOVED_ATTRIBUTES,
+                        [],
+                        (child) => (triggerChild = child)
+                    )}
+                >
                     {@render children({ open })}
                 </span>
             {/snippet}

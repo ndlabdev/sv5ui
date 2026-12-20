@@ -1,6 +1,8 @@
 import '../../../routes/layout.css'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-svelte'
+import { userEvent } from 'vitest/browser'
+import { createRawSnippet } from 'svelte'
 import Popover from './Popover.svelte'
 
 describe('Popover', () => {
@@ -352,5 +354,58 @@ describe('Popover', () => {
             await rerender({ open: false })
             await vi.waitFor(() => expect(getHost()).toBeNull())
         })
+    })
+})
+
+describe('Popover around a focusable child', () => {
+    const markup = (html: string) => createRawSnippet(() => ({ render: () => html }))
+    const content = () => document.querySelector('[data-popover-content]') as HTMLElement | null
+
+    function setup(html: string) {
+        const view = render(Popover, {
+            portal: false,
+            children: markup(html),
+            content: markup('<p>Body</p>')
+        })
+        const trigger = view.container.querySelector('[data-popover-trigger]') as HTMLElement
+        return { trigger, child: trigger.firstElementChild as HTMLElement }
+    }
+
+    it('puts the popup state on the child instead of the wrapper', async () => {
+        const { trigger, child } = setup('<button type="button">Open</button>')
+        await vi.waitFor(() => expect(child.getAttribute('aria-haspopup')).toBe('dialog'))
+        expect(child.getAttribute('aria-expanded')).toBe('false')
+        for (const name of ['aria-haspopup', 'aria-expanded', 'aria-controls']) {
+            expect(trigger.hasAttribute(name)).toBe(false)
+        }
+    })
+
+    it('opens with Enter, closes with Escape and returns focus to the child', async () => {
+        const { child } = setup('<button type="button">Open</button>')
+        child.focus()
+        await userEvent.keyboard('{Enter}')
+        await vi.waitFor(() => expect(content()).not.toBeNull())
+        expect(child.getAttribute('aria-expanded')).toBe('true')
+        await userEvent.keyboard('{Escape}')
+        await vi.waitFor(() => expect(content()).toBeNull())
+        expect(child.getAttribute('aria-expanded')).toBe('false')
+        await vi.waitFor(() => expect(document.activeElement).toBe(child))
+    })
+
+    it('opens with Space and with a click', async () => {
+        const { child } = setup('<button type="button">Open</button>')
+        child.focus()
+        await userEvent.keyboard(' ')
+        await vi.waitFor(() => expect(child.getAttribute('aria-expanded')).toBe('true'))
+        await userEvent.keyboard('{Escape}')
+        await vi.waitFor(() => expect(child.getAttribute('aria-expanded')).toBe('false'))
+        await userEvent.click(child)
+        await vi.waitFor(() => expect(child.getAttribute('aria-expanded')).toBe('true'))
+    })
+
+    it('keeps the state on the wrapper around non-focusable content', async () => {
+        const { trigger } = setup('<span>Info</span>')
+        await vi.waitFor(() => expect(trigger.getAttribute('aria-haspopup')).toBe('dialog'))
+        expect(trigger.getAttribute('aria-expanded')).toBe('false')
     })
 })
