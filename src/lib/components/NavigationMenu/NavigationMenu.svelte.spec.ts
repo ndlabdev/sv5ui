@@ -271,6 +271,26 @@ describe('NavigationMenu', () => {
             const labelSpan = container.querySelector('.sr-only')
             expect(labelSpan?.textContent).toContain('Home')
         })
+
+        it('gives each collapsed link a single tab stop', async () => {
+            const items: NavigationMenuItem[] = [
+                { label: 'Home', icon: 'lucide:house', href: '/home' },
+                { label: 'Docs', icon: 'lucide:book', href: '/docs' }
+            ]
+            const { container } = render(NavigationMenu, {
+                items,
+                orientation: 'vertical',
+                collapsed: true,
+                tooltip: true
+            })
+            const triggers = Array.from(container.querySelectorAll('[data-tooltip-trigger]'))
+
+            expect(triggers).toHaveLength(2)
+            for (const trigger of triggers) {
+                await vi.waitFor(() => expect(trigger.hasAttribute('tabindex')).toBe(false))
+                expect(trigger.querySelector('a[href]')).not.toBeNull()
+            }
+        })
     })
 
     // ==================== STATE / BEHAVIOR ====================

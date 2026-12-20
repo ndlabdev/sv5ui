@@ -880,10 +880,7 @@
                         columns={productColumns}
                         loading
                         loadingAnimation={anim as
-                            | 'carousel'
-                            | 'carousel-inverse'
-                            | 'swing'
-                            | 'elastic'}
+                            'carousel' | 'carousel-inverse' | 'swing' | 'elastic'}
                     />
                 </div>
             {/each}

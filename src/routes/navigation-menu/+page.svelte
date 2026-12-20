@@ -1045,7 +1045,7 @@
                 class:w-52={!railCollapsed}
             >
                 <div
-                    class="min-h-0 scrollbar-thin flex-1 overflow-y-auto p-2 [scrollbar-gutter:stable]"
+                    class="min-h-0 scrollbar-thin flex-1 [scrollbar-gutter:stable] overflow-y-auto p-2"
                 >
                     <NavigationMenu
                         items={dashboardItems}

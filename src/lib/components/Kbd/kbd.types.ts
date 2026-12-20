@@ -12,8 +12,7 @@ export interface UseKbdOptions {
      * @example () => mode === 'edit' ? editShortcuts : viewShortcuts
      */
     shortcuts?:
-        | Record<string, KeyboardShortcutCallback>
-        | (() => Record<string, KeyboardShortcutCallback>)
+        Record<string, KeyboardShortcutCallback> | (() => Record<string, KeyboardShortcutCallback>)
 
     /**
      * Target element to attach listeners to. Supports getter for reactivity.

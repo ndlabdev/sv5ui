@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-svelte'
 import Editor from './Editor.svelte'
+import { withoutUnsafeImages } from './editor.extensions.js'
 import type { EditorApi } from './editor.types.js'
 
 describe('Editor', () => {
@@ -1408,5 +1409,141 @@ describe('Editor', () => {
                 'true'
             )
         })
+    })
+})
+
+describe('unsafe image sources', () => {
+    const unsafe = [
+        'javascript:alert(1)',
+        ' JaVaScRiPt:alert(1)',
+        'vbscript:msgbox(1)',
+        'data:text/html,<script>alert(1)</script>',
+        'data:image/svg+xml,<svg onload=alert(1)>'
+    ]
+    const safe = [
+        'https://example.com/a.png',
+        '/uploads/a.png',
+        'data:image/png;base64,iVBORw0KGgo='
+    ]
+
+    async function mountWith(props: Record<string, unknown> = {}) {
+        let api: EditorApi | undefined
+        const view = render(Editor, {
+            image: true,
+            ...props,
+            get api() {
+                return api
+            },
+            set api(v: EditorApi | undefined) {
+                api = v
+            }
+        })
+        await vi.waitFor(() => expect(api?.editor).toBeTruthy())
+        return { container: view.container, api: api! }
+    }
+
+    const imageSources = (api: EditorApi) => {
+        const sources: string[] = []
+        api.editor!.state.doc.descendants((node) => {
+            if (node.type.name === 'image') sources.push(String(node.attrs.src))
+        })
+        return sources
+    }
+
+    it.each(unsafe)('drops %s from the initial html value', async (src) => {
+        const { api } = await mountWith({ value: `<img src="${src}"><p>after</p>` })
+        expect(imageSources(api)).toEqual([])
+        expect(api.getValue()).not.toContain('<img')
+    })
+
+    it.each(unsafe)('drops %s from setValue and insert', async (src) => {
+        const { api } = await mountWith()
+        api.setValue(`<p>a</p><img src="${src}">`)
+        expect(imageSources(api)).toEqual([])
+        api.insert(`<img src="${src}">`)
+        expect(imageSources(api)).toEqual([])
+        expect(api.getValue()).not.toContain('<img')
+    })
+
+    it.each(unsafe)('drops %s from pasted html', async (src) => {
+        const { api, container } = await mountWith()
+        api.focus('end')
+        const data = new DataTransfer()
+        data.setData('text/html', `<p>pasted</p><img src="${src}">`)
+        container.querySelector('.ProseMirror')!.dispatchEvent(
+            new ClipboardEvent('paste', {
+                clipboardData: data,
+                bubbles: true,
+                cancelable: true
+            })
+        )
+        await vi.waitFor(() => expect(api.getValue()).toContain('pasted'))
+        expect(imageSources(api)).toEqual([])
+    })
+
+    it.each(unsafe)('drops %s from json content', async (src) => {
+        const image = { type: 'image', attrs: { src } }
+        const { api } = await mountWith({
+            output: 'json',
+            value: { type: 'doc', content: [image, { type: 'paragraph' }] }
+        })
+        expect(imageSources(api)).toEqual([])
+        api.insert(image)
+        expect(imageSources(api)).toEqual([])
+        api.setValue({ type: 'doc', content: [image] })
+        expect(imageSources(api)).toEqual([])
+    })
+
+    it('keeps http, relative and raster data sources on every route', async () => {
+        const { api } = await mountWith({
+            value: safe.map((src) => `<img src="${src}">`).join('') + '<p>end</p>'
+        })
+        expect(imageSources(api)).toEqual(safe)
+        api.focus('end')
+        api.insert({ type: 'image', attrs: { src: safe[0] } })
+        expect(imageSources(api)).toHaveLength(safe.length + 1)
+    })
+
+    it('does not bring an unsafe image back on undo', async () => {
+        const { api } = await mountWith({ value: '<p>a</p>' })
+        api.insert({ type: 'image', attrs: { src: unsafe[0] } })
+        api.editor!.commands.undo()
+        expect(imageSources(api)).toEqual([])
+    })
+})
+
+describe('withoutUnsafeImages', () => {
+    it('drops unsafe images at any depth and keeps the rest', () => {
+        const input = {
+            type: 'doc',
+            content: [
+                { type: 'image', attrs: { src: 'javascript:alert(1)' } },
+                { type: 'image', attrs: { src: 'https://example.com/a.png' } },
+                {
+                    type: 'blockquote',
+                    content: [
+                        { type: 'image', attrs: { src: 'data:image/svg+xml,<svg/>' } },
+                        { type: 'paragraph', content: [{ type: 'text', text: 'kept' }] }
+                    ]
+                },
+                { type: 'image' }
+            ]
+        }
+        expect(withoutUnsafeImages(input)).toEqual({
+            type: 'doc',
+            content: [
+                { type: 'image', attrs: { src: 'https://example.com/a.png' } },
+                {
+                    type: 'blockquote',
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'kept' }] }]
+                }
+            ]
+        })
+        expect(input.content).toHaveLength(4)
+    })
+
+    it('leaves strings and empty content alone', () => {
+        expect(withoutUnsafeImages('<p>html</p>')).toBe('<p>html</p>')
+        expect(withoutUnsafeImages(null)).toBeNull()
     })
 })

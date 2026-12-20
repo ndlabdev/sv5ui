@@ -9,8 +9,13 @@
     import { tooltipVariants, tooltipDefaults } from './tooltip.variants.js'
     import { getComponentConfig } from '../../config.js'
     import Kbd from '../Kbd/Kbd.svelte'
+    import { forwardTrigger, wrapperProps } from '../../internal/triggerChild.js'
+
+    const MOVED_ATTRIBUTES = ['aria-describedby'] as const
 
     const config = getComponentConfig('tooltip', tooltipDefaults)
+
+    let triggerChild: HTMLElement | null = $state(null)
 
     let {
         ref = $bindable(null),
@@ -133,7 +138,16 @@
         {#if children}
             <Tooltip.Trigger>
                 {#snippet child({ props })}
-                    <span {...props} class={[className]}>
+                    <span
+                        {...wrapperProps(props, MOVED_ATTRIBUTES, triggerChild !== null)}
+                        class={[className]}
+                        {@attach forwardTrigger(
+                            props,
+                            MOVED_ATTRIBUTES,
+                            ['focus', 'blur'],
+                            (child) => (triggerChild = child)
+                        )}
+                    >
                         {@render children({ open })}
                     </span>
                 {/snippet}
