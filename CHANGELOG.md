@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.1] - 2026-12-20
+
 ### Fixed
 
 - **Editor** — images whose `src` is not `http(s)`, relative or a raster `data:image/*` URI are dropped wherever content enters the editor: the initial `value`, `api.setValue`, `api.insert`, paste, drop, and HTML or JSON alike. Before, only uploads were checked, so `<img src="javascript:...">` or an SVG data URI loaded through `value` or a paste stayed in the output. ([#270](https://github.com/ndlabdev/sv5ui/issues/270))
@@ -562,7 +564,8 @@ New SSR-safe Svelte 5 hooks:
 - Tailwind CSS 4 + Tailwind Variants integration
 - bits-ui and Vaul Svelte headless primitives
 
-[Unreleased]: https://github.com/ndlabdev/sv5ui/compare/v2.12.0...HEAD
+[Unreleased]: https://github.com/ndlabdev/sv5ui/compare/v2.12.1...HEAD
+[2.12.1]: https://github.com/ndlabdev/sv5ui/compare/v2.12.0...v2.12.1
 [2.12.0]: https://github.com/ndlabdev/sv5ui/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/ndlabdev/sv5ui/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/ndlabdev/sv5ui/compare/v2.9.0...v2.10.0
