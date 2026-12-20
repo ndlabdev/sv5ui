@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Editor** — images whose `src` is not `http(s)`, relative or a raster `data:image/*` URI are dropped wherever content enters the editor: the initial `value`, `api.setValue`, `api.insert`, paste, drop, and HTML or JSON alike. Before, only uploads were checked, so `<img src="javascript:...">` or an SVG data URI loaded through `value` or a paste stayed in the output. ([#270](https://github.com/ndlabdev/sv5ui/issues/270))
+
 ## [2.12.0] - 2026-12-15
 
 ### Added

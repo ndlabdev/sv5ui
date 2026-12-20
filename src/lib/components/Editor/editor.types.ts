@@ -301,10 +301,10 @@ export interface EditorProps extends Omit<
      * - `output: 'json'` → `EditorJSON` document
      *
      * Security: the serialized value is structurally validated by the editor
-     * schema (unknown tags, attributes, and event handlers are dropped), but it
-     * is NOT sanitizer-clean. It can still contain arbitrary image `src` values
-     * (including `data:` URIs from pasted content). Sanitize the HTML output
-     * (e.g. with DOMPurify) before rendering it as raw markup elsewhere.
+     * schema (unknown tags, attributes, and event handlers are dropped, and
+     * images keep only `http(s)`, relative and raster `data:image/*` sources
+     * from every route), but it is NOT sanitizer-clean. Sanitize the HTML
+     * output (e.g. with DOMPurify) before rendering it as raw markup elsewhere.
      */
     value?: string | EditorJSON
 
