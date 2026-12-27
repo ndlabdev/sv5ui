@@ -1,5 +1,5 @@
-import { writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getIconData } from '@iconify/utils'
 import lucide from '@iconify-json/lucide/icons.json' with { type: 'json' }
@@ -8,98 +8,121 @@ import { iconsDefaults } from '../src/lib/config.ts'
 const sources = { lucide }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const output = resolve(root, 'src/lib/components/Icon/bundled.ts')
+const componentsDir = resolve(root, 'src/lib/components')
+const editorDir = join(componentsDir, 'Editor') + sep
+const sharedOutput = join(componentsDir, 'Icon', 'bundled.ts')
+const editorOutput = join(componentsDir, 'Editor', 'editor.icons.ts')
 
 const transformDefaults = { left: 0, top: 0, rotate: 0, hFlip: false, vFlip: false }
 
-const namesByPrefix = new Map()
+const iconLiteral = new RegExp(`(['"\`])((?:${Object.keys(sources).join('|')}):[a-z0-9-]+)\\1`, 'g')
+const commentLine = /^\s*(\*|\/\*|\/\/|<!--)/
 
-for (const [key, value] of Object.entries(iconsDefaults)) {
-    const [prefix, name, ...rest] = value.split(':')
-
-    if (!prefix || !name || rest.length > 0) {
-        throw new Error(`iconsDefaults.${key} is not a valid icon name: "${value}"`)
-    }
-
-    if (!namesByPrefix.has(prefix)) namesByPrefix.set(prefix, new Set())
-    namesByPrefix.get(prefix).add(name)
+function isScanned(file) {
+    return (
+        /\.(svelte|ts)$/.test(file) &&
+        !/\.(spec|types)\.ts$/.test(file) &&
+        file !== sharedOutput &&
+        file !== editorOutput
+    )
 }
 
-const collections = []
+function hardCodedNames(file) {
+    return readFileSync(file, 'utf8')
+        .split('\n')
+        .filter((line) => !commentLine.test(line))
+        .flatMap((line) => [...line.matchAll(iconLiteral)].map((match) => match[2]))
+}
 
-for (const prefix of [...namesByPrefix.keys()].sort()) {
-    const source = sources[prefix]
+function pickIcon(source, name, { prefix, width, height }) {
+    const data = getIconData(source, name)
 
-    if (!source) {
-        throw new Error(
-            `iconsDefaults uses the "${prefix}" collection, which this script does not load. ` +
-                `Install "@iconify-json/${prefix}" and add it to the "sources" map above.`
-        )
+    if (!data) throw new Error(`Icon "${prefix}:${name}" does not exist in @iconify-json/${prefix}`)
+
+    const icon = { body: data.body }
+
+    if (data.width !== width) icon.width = data.width
+    if (data.height !== height) icon.height = data.height
+
+    for (const [prop, fallback] of Object.entries(transformDefaults)) {
+        if (data[prop] !== undefined && data[prop] !== fallback) icon[prop] = data[prop]
     }
 
-    const width = source.width ?? 16
-    const height = source.height ?? 16
-    const icons = {}
+    return icon
+}
 
-    for (const name of [...namesByPrefix.get(prefix)].sort()) {
-        const data = getIconData(source, name)
+function buildCollections(names) {
+    const namesByPrefix = new Map()
 
-        if (!data)
-            throw new Error(`Icon "${prefix}:${name}" does not exist in @iconify-json/${prefix}`)
+    for (const value of names) {
+        const [prefix, name] = value.split(':')
 
-        const icon = { body: data.body }
+        if (!namesByPrefix.has(prefix)) namesByPrefix.set(prefix, new Set())
+        namesByPrefix.get(prefix).add(name)
+    }
 
-        if (data.width !== width) icon.width = data.width
-        if (data.height !== height) icon.height = data.height
+    return [...namesByPrefix.keys()].sort().map((prefix) => {
+        const source = sources[prefix]
 
-        for (const [prop, fallback] of Object.entries(transformDefaults)) {
-            if (data[prop] !== undefined && data[prop] !== fallback) icon[prop] = data[prop]
+        if (!source) {
+            throw new Error(
+                `sv5ui uses the "${prefix}" collection, which this script does not load. ` +
+                    `Install "@iconify-json/${prefix}" and add it to the "sources" map above.`
+            )
         }
 
-        icons[name] = icon
-    }
+        const width = source.width ?? 16
+        const height = source.height ?? 16
+        const collection = { prefix, width, height, icons: {} }
 
-    collections.push({ prefix, width, height, icons })
+        for (const name of [...namesByPrefix.get(prefix)].sort()) {
+            collection.icons[name] = pickIcon(source, name, collection)
+        }
+
+        return collection
+    })
 }
 
-const body = collections
-    .map((collection) => {
-        const icons = Object.entries(collection.icons)
-            .map(([name, icon]) => {
-                const props = Object.entries(icon)
-                    .map(([prop, value]) => `${prop}: ${JSON.stringify(value)}`)
-                    .join(', ')
+function writeCollections(output, exportName, typesPath, names) {
+    const collections = buildCollections(names)
+    const contents = `import type { BundledIconCollection } from '${typesPath}'
 
-                return `            ${JSON.stringify(name)}: { ${props} }`
-            })
-            .join(',\n')
-
-        return [
-            '    {',
-            `        prefix: ${JSON.stringify(collection.prefix)},`,
-            `        width: ${collection.width},`,
-            `        height: ${collection.height},`,
-            '        icons: {',
-            icons,
-            '        }',
-            '    }'
-        ].join('\n')
-    })
-    .join(',\n')
-
-const contents = `import type { BundledIconCollection } from './icon.types.js'
-
-export const bundledIcons: BundledIconCollection[] = [
-${body}
-]
+export const ${exportName}: BundledIconCollection[] = ${JSON.stringify(collections)}
 `
 
-writeFileSync(output, contents)
+    writeFileSync(output, contents)
 
-const total = collections.reduce((sum, { icons }) => sum + Object.keys(icons).length, 0)
+    const total = collections.reduce((sum, { icons }) => sum + Object.keys(icons).length, 0)
 
-console.log(
-    `Generated ${output.replace(`${root}/`, '')} — ` +
-        `${total} icons across ${collections.length} collection(s), ` +
-        `${(Buffer.byteLength(contents) / 1024).toFixed(1)}KB`
+    console.log(
+        `Generated ${output.replace(`${root}${sep}`, '')}: ` +
+            `${total} icons across ${collections.length} collection(s), ` +
+            `${(Buffer.byteLength(contents) / 1024).toFixed(1)}KB`
+    )
+}
+
+for (const [key, value] of Object.entries(iconsDefaults)) {
+    if (!/^[^:]+:[^:]+$/.test(value)) {
+        throw new Error(`iconsDefaults.${key} is not a valid icon name: "${value}"`)
+    }
+}
+
+const files = readdirSync(componentsDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter(isScanned)
+
+const sharedNames = new Set([
+    ...Object.values(iconsDefaults),
+    ...files.filter((file) => !file.startsWith(editorDir)).flatMap(hardCodedNames)
+])
+
+const editorNames = new Set(
+    files
+        .filter((file) => file.startsWith(editorDir))
+        .flatMap(hardCodedNames)
+        .filter((name) => !sharedNames.has(name))
 )
+
+writeCollections(sharedOutput, 'bundledIcons', './icon.types.js', sharedNames)
+writeCollections(editorOutput, 'editorIcons', '../Icon/icon.types.js', editorNames)
