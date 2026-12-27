@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Icon** — `registerIcons` takes icon data keyed by name, such as `{ 'acme:logo': { body: '...' } }`. Registered icons render during SSR and on first paint, with no request to the Iconify API. Call it at module level of the root `+layout.svelte`, so the server and the browser have the same icons.
+
 ### Fixed
 
 - **Icon** — every icon that sv5ui components use by default now renders during SSR, not only the ones in the `icons` config. DatePicker, DateRangePicker, TimeField, Checkbox, InputNumber, InputPassword, Lightbox and ImageCropper no longer load icons such as `lucide:calendar` from the Iconify API after hydration, so they no longer pop in, and they work offline. Adds ~0.8KB gzip. ([#278](https://github.com/ndlabdev/sv5ui/issues/278))

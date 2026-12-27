@@ -1,2 +1,3 @@
 export { default as Icon } from './Icon.svelte'
-export type { IconProps } from './icon.types.js'
+export { registerIcons } from './register.js'
+export type { BundledIcon, IconDataMap, IconProps } from './icon.types.js'

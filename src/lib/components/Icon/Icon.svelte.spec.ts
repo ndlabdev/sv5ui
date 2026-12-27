@@ -2,6 +2,7 @@ import { page } from 'vitest/browser'
 import { describe, expect, it } from 'vitest'
 import { render } from 'vitest-browser-svelte'
 import Icon from './Icon.svelte'
+import { registerIcons } from './register.js'
 import { iconsDefaults } from '../../config.js'
 
 /** Helper: wait for SVG to render (iconify loads async) then return a locator */
@@ -177,6 +178,22 @@ describe('Icon', () => {
                 expect(svg!.innerHTML).not.toBe('')
             }
         )
+    })
+
+    describe('registerIcons', () => {
+        it('renders a registered icon synchronously with the usual props', () => {
+            registerIcons({ 'test-client:square': { body: '<path d="M0 0h16v16H0z"/>' } })
+            const { container } = render(Icon, {
+                name: 'test-client:square',
+                size: 20,
+                class: 'size-5'
+            })
+            const svg = container.querySelector('svg')
+
+            expect(svg?.querySelector('path')).toBeTruthy()
+            expect(svg?.getAttribute('width')).toBe('20')
+            expect(svg?.getAttribute('class')).toContain('size-5')
+        })
     })
 
     // ==================== DIFFERENT ICONS ====================
