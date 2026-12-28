@@ -3,6 +3,7 @@ import { render } from 'svelte/server'
 import Icon from './Icon.svelte'
 import type { BundledIconCollection } from './icon.types.js'
 import { bundledIcons } from './bundled.js'
+import { registerIcons } from './register.js'
 import { editorIcons } from '../Editor/editor.icons.js'
 import { iconsDefaults } from '../../config.js'
 
@@ -81,6 +82,40 @@ describe('Icon SSR', () => {
             } finally {
                 globalThis.fetch = original
             }
+        })
+    })
+
+    describe('registerIcons', () => {
+        it('makes an icon render inline during SSR', () => {
+            const name = 'test-ssr:square'
+            const before = render(Icon, { props: { name } }).body
+
+            registerIcons({ [name]: { body: '<path d="M0 0h16v16H0z"/>' } })
+            const after = render(Icon, { props: { name } }).body
+
+            expect(before).not.toContain('<svg')
+            expect(after).toContain('<path d="M0 0h16v16H0z"/>')
+            expect(after).toContain('viewBox="0 0 16 16"')
+        })
+
+        it('keeps the size of the icon data', () => {
+            registerIcons({
+                'test-ssr:wide': { body: '<path d="M0 0h32v16H0z"/>', width: 32, height: 16 }
+            })
+
+            expect(render(Icon, { props: { name: 'test-ssr:wide' } }).body).toContain(
+                'viewBox="0 0 32 16"'
+            )
+        })
+
+        it('leaves the bundled icons in place', () => {
+            registerIcons({ 'lucide:test-only': { body: '<path d="M1 1"/>' } })
+
+            expect(render(Icon, { props: { name: iconsDefaults.close } }).body).toContain('<svg')
+        })
+
+        it('throws on a name that is not "collection:icon-name"', () => {
+            expect(() => registerIcons({ house: { body: '<path/>' } })).toThrow(/"house"/)
         })
     })
 

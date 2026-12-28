@@ -3,9 +3,9 @@ import type { SVGAttributes } from 'svelte/elements'
 import type { ClassNameValue } from 'tailwind-merge'
 
 /**
- * A single icon inside a bundled collection.
- * Mirrors Iconify's `IconifyIcon`, narrowed to the fields the generator emits.
- * `width`/`height` are omitted when they match the collection defaults.
+ * The data of a single icon, in the shape of Iconify's `IconifyIcon`.
+ * An omitted `width` or `height` falls back to the collection default inside a
+ * bundled collection, and to 16 in `registerIcons`.
  */
 export interface BundledIcon {
     body: string
@@ -33,6 +33,26 @@ export interface BundledIconCollection {
     height: number
     icons: Record<string, BundledIcon>
 }
+
+/**
+ * Icon data keyed by its full Iconify name, for `registerIcons`.
+ *
+ * Icons you register render during SSR and on first paint, without a request to the
+ * Iconify API. Register the same icons on the server and in the browser: call
+ * `registerIcons` at module level of the root `+layout.svelte`, not in a server hook.
+ *
+ * @example
+ * ```svelte
+ * <script lang="ts" module>
+ *     import { registerIcons } from 'sv5ui'
+ *
+ *     registerIcons({
+ *         'acme:logo': { body: '<path d="M0 0h24v24H0z"/>', width: 24, height: 24 }
+ *     })
+ * </script>
+ * ```
+ */
+export type IconDataMap = Record<string, BundledIcon>
 
 export interface IconProps
     extends
