@@ -1,5 +1,9 @@
 <script lang="ts" module>
     import type { EditorProps } from './editor.types.js'
+    import { addCollection } from '@iconify/svelte'
+    import { editorIcons } from './editor.icons.js'
+
+    for (const collection of editorIcons) addCollection(collection)
 
     export type Props = EditorProps
 </script>

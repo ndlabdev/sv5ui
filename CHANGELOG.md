@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Icon** — every icon that sv5ui components use by default now renders during SSR, not only the ones in the `icons` config. DatePicker, DateRangePicker, TimeField, Checkbox, InputNumber, InputPassword, Lightbox and ImageCropper no longer load icons such as `lucide:calendar` from the Iconify API after hydration, so they no longer pop in, and they work offline. Adds ~0.8KB gzip. ([#278](https://github.com/ndlabdev/sv5ui/issues/278))
+- **Editor** — toolbar, slash menu and dialog icons are bundled the same way. They ship only with `sv5ui/editor`. ([#278](https://github.com/ndlabdev/sv5ui/issues/278))
+
 ## [2.12.1] - 2026-12-20
 
 ### Fixed
