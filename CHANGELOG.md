@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-31
+
+### Added
+
+- **Icon** — `registerIcons` takes icon data keyed by name, such as `{ 'acme:logo': { body: '...' } }`. Registered icons render during SSR and on first paint, with no request to the Iconify API. Call it at module level of the root `+layout.svelte`, so the server and the browser have the same icons.
+
+### Deprecated
+
+- **Editor** — `sv5ui/editor` is removed in 3.0.0, where the Editor continues as its own package, `@sv5ui/editor`. Nothing changes in 2.x: `sv5ui/editor` keeps working and takes critical fixes only. `@sv5ui/editor` is a release candidate today, and its 1.0.0 ships alongside sv5ui 3.0.0. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
+
+### Fixed
+
+- **Icon** — every icon that sv5ui components use by default now renders during SSR, not only the ones in the `icons` config. DatePicker, DateRangePicker, TimeField, Checkbox, InputNumber, InputPassword, Lightbox and ImageCropper no longer load icons such as `lucide:calendar` from the Iconify API after hydration, so they no longer pop in, and they work offline. Adds ~0.8KB gzip. ([#278](https://github.com/ndlabdev/sv5ui/issues/278))
+- **Editor** — toolbar, slash menu and dialog icons are bundled the same way. They ship only with `sv5ui/editor`. ([#278](https://github.com/ndlabdev/sv5ui/issues/278))
+
 ## [2.12.1] - 2026-12-20
 
 ### Fixed
@@ -564,7 +579,8 @@ New SSR-safe Svelte 5 hooks:
 - Tailwind CSS 4 + Tailwind Variants integration
 - bits-ui and Vaul Svelte headless primitives
 
-[Unreleased]: https://github.com/ndlabdev/sv5ui/compare/v2.12.1...HEAD
+[Unreleased]: https://github.com/ndlabdev/sv5ui/compare/v2.13.0...HEAD
+[2.13.0]: https://github.com/ndlabdev/sv5ui/compare/v2.12.1...v2.13.0
 [2.12.1]: https://github.com/ndlabdev/sv5ui/compare/v2.12.0...v2.12.1
 [2.12.0]: https://github.com/ndlabdev/sv5ui/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/ndlabdev/sv5ui/compare/v2.10.0...v2.11.0

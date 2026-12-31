@@ -1546,4 +1546,14 @@ describe('withoutUnsafeImages', () => {
         expect(withoutUnsafeImages('<p>html</p>')).toBe('<p>html</p>')
         expect(withoutUnsafeImages(null)).toBeNull()
     })
+
+    describe('bundled icons', () => {
+        it('renders every toolbar icon synchronously', () => {
+            const { container } = render(Editor, { toolbar: ['bold', 'italic', 'link', 'undo'] })
+            const icons = [...container.querySelectorAll('[role="toolbar"] button svg')]
+
+            expect(icons).toHaveLength(4)
+            expect(icons.every((icon) => icon.childElementCount > 0)).toBe(true)
+        })
+    })
 })
