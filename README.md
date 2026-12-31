@@ -44,7 +44,7 @@
 - **Truly typed** — Strict TypeScript with exported prop types for every component; a `publint`-clean ESM package with proper `types` and `svelte` export conditions.
 - **Tree-shakeable** — Pure ESM with side effects limited to CSS, so you only ship the components you import.
 - **Bring your own validation** — `Form` speaks [Standard Schema](https://standardschema.dev), so it works out of the box with Zod, Valibot, Yup, or Joi.
-- **Icons included** — Reference any [Iconify](https://iconify.design) icon by name, with no per-icon imports: `leadingIcon="lucide:edit"`.
+- **Icons included** — Reference any [Iconify](https://iconify.design) icon by name, with no per-icon imports: `leadingIcon="lucide:edit"`. Icons used by sv5ui components render on the server, and `registerIcons` does the same for your own.
 
 ## Quick Start
 
@@ -56,6 +56,8 @@ npm install sv5ui
 ```
 
 > **Peer dependencies:** `svelte@^5.33`, `@sveltejs/kit@^2.12` and `tailwindcss@^4`. The rich-text `Editor`, the `Chart` and `Form` validators (TipTap, TanStack Charts, Zod/Valibot/Yup/Joi) are **optional** peers — install only what you use.
+
+> **Using the Editor?** `sv5ui/editor` works throughout 2.x and is removed in 3.0.0, where the Editor continues as [`@sv5ui/editor`](https://github.com/ndlabdev/sv5ui-editor).
 
 **2. Import the theme**
 
