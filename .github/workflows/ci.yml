@@ -67,3 +67,23 @@ jobs:
 
             - name: Test
               run: pnpm test
+
+    install:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+
+        strategy:
+            fail-fast: false
+            matrix:
+                kit: [2, 3]
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: ./.github/actions/setup
+
+            - name: Package
+              run: pnpm prepack
+
+            - name: Install in a SvelteKit ${{ matrix.kit }} app
+              run: pnpm check:install ${{ matrix.kit }}
