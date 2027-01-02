@@ -236,6 +236,15 @@ describe('Header', () => {
             expect(document.querySelector('[data-testid="initial-open"]')).not.toBeNull()
         })
 
+        it('should fill the viewport with the modal menu', async () => {
+            render(Header, { title: 'SV5UI', open: true, body: snippet('<span>Menu</span>') })
+            await vi.waitFor(() => {
+                const dialog = document.querySelector<HTMLElement>('[role="dialog"]')
+                expect(dialog).not.toBeNull()
+                expect(dialog!.className).toContain('inset-0')
+            })
+        })
+
         it('should render the slideover menu in slideover mode', async () => {
             const { container } = render(Header, {
                 title: 'SV5UI',

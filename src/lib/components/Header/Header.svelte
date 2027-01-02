@@ -160,7 +160,7 @@
         <Modal
             bind:open
             {title}
-            fullscreen
+            size="full"
             overlay={menu?.overlay}
             dismissible={menu?.dismissible}
             {body}

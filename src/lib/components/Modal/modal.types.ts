@@ -76,17 +76,10 @@ export interface ModalProps extends RootProps, ContentProps {
 
     /**
      * Controls the modal width. The `'full'` value expands to fill the
-     * entire viewport (replaces the deprecated `fullscreen` prop).
+     * entire viewport.
      * @default 'md'
      */
     size?: ModalVariantProps['size']
-
-    /**
-     * Expand the modal to fill the entire viewport.
-     * @deprecated Use `size="full"` instead. Retained as an alias for backward compatibility.
-     * @default false
-     */
-    fullscreen?: boolean
 
     // --- Behavior ---
 
