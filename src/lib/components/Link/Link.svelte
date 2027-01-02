@@ -3,7 +3,9 @@
 
     export type Props = LinkProps
 
-    function parseUrl(url: string, baseUrl: URL) {
+    type Query = Pick<URLSearchParams, 'getAll' | 'size' | typeof Symbol.iterator>
+
+    function parseUrl(url: string, baseUrl: Pick<URL, 'origin'>) {
         try {
             const parsed = new URL(url, baseUrl.origin)
             return {
@@ -20,11 +22,7 @@
         }
     }
 
-    function isQueryMatch(
-        linkQuery: URLSearchParams,
-        currentQuery: URLSearchParams,
-        mode: true | 'partial'
-    ): boolean {
+    function isQueryMatch(linkQuery: Query, currentQuery: Query, mode: true | 'partial'): boolean {
         if (mode === 'partial') {
             for (const [key, value] of linkQuery) {
                 if (!currentQuery.getAll(key).includes(value)) return false
@@ -34,7 +32,7 @@
 
         // Exact: check size first (O(1) bail-out), then compare sorted strings
         if (linkQuery.size !== currentQuery.size) return false
-        const sorted = (p: URLSearchParams) => new URLSearchParams([...p].sort()).toString()
+        const sorted = (p: Query) => new URLSearchParams([...p].sort()).toString()
         return sorted(linkQuery) === sorted(currentQuery)
     }
 
