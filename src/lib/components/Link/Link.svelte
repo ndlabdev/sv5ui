@@ -23,9 +23,8 @@
     function isQueryMatch(
         linkQuery: URLSearchParams,
         currentQuery: URLSearchParams,
-        mode: boolean | 'partial'
+        mode: true | 'partial'
     ): boolean {
-        if (mode === false) return true
         if (mode === 'partial') {
             for (const [key, value] of linkQuery) {
                 if (!currentQuery.getAll(key).includes(value)) return false
@@ -50,6 +49,7 @@
 </script>
 
 <script lang="ts">
+    import { building } from '$app/environment'
     import { page } from '$app/state'
     import { twMerge } from 'tailwind-merge'
     import { linkVariants, linkDefaults } from './link.variants.js'
@@ -107,7 +107,10 @@
         const link = parseUrl(href!, page.url)
 
         if (exactHash && link.hash !== page.url.hash) return false
-        if (!isQueryMatch(link.query, page.url.searchParams, exactQuery)) return false
+        if (exactQuery !== false) {
+            const query = building ? new URLSearchParams() : page.url.searchParams
+            if (!isQueryMatch(link.query, query, exactQuery)) return false
+        }
 
         return isPathnameMatch(link.pathname, page.url.pathname, exact)
     })
