@@ -23,7 +23,7 @@ jobs:
             - name: Verify generated icons are current
               run: |
                   pnpm generate:icons
-                  git diff --exit-code src/lib/components/Icon/bundled.ts src/lib/components/Editor/editor.icons.ts
+                  git diff --exit-code src/lib/components/Icon/bundled.ts
 
             - name: Lint
               run: pnpm lint
