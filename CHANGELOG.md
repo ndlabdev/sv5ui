@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - **Editor** — `sv5ui/editor` is gone. Install [`@sv5ui/editor`](https://github.com/ndlabdev/sv5ui-editor), import `Editor` from it, and add `@import '@sv5ui/editor/theme.css'` after the sv5ui theme. Remove the `@tiptap/*` packages and `tiptap-markdown` that `sv5ui/editor` asked for, and import Tiptap from `@sv5ui/editor/tiptap` in extensions of your own, so the app keeps one copy of it. Tables, the drag handle and Markdown output need `npx @sv5ui/editor add tables drag-handle markdown`. `defineConfig({ editor })` works as before. sv5ui now has 8 peer dependencies instead of 26. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
+- **Package** — `mode-watcher` is no longer installed with sv5ui, which stopped using it in 2.9.0. An app that imports it without listing it in its own `package.json` fails to build. Import `ThemeMode`, `toggleMode`, `setMode` and `mode` from `sv5ui` instead, or add `mode-watcher` to the app. The stored light or dark choice of your users is kept. ([#234](https://github.com/ndlabdev/sv5ui/issues/234))
 
 ### Fixed
 
