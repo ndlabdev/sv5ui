@@ -87,7 +87,7 @@
         <div class="rounded-lg bg-surface-container-high p-4">
             <Modal
                 bind:open={fullscreenOpen}
-                fullscreen
+                size="full"
                 title="Fullscreen Modal"
                 description="This modal takes up the entire screen."
             >
@@ -144,7 +144,7 @@
             <Modal
                 bind:open={scrollableFullscreenOpen}
                 scrollable
-                fullscreen
+                size="full"
                 title="Scrollable + Fullscreen"
                 description="Full viewport with scrollable content."
             >
@@ -651,8 +651,7 @@
         <p class="mb-4 text-sm text-on-surface-variant">
             Use <code>size</code> to control the modal width: <code>sm</code> /
             <code>md</code> (default) / <code>lg</code> / <code>xl</code> /
-            <code>full</code>. The legacy <code>fullscreen</code> prop is kept as an alias for
-            <code>size="full"</code>.
+            <code>full</code>, which fills the entire viewport.
         </p>
         <div class="flex flex-wrap gap-2">
             {#each ['sm', 'md', 'lg', 'xl', 'full'] as const as s (s)}

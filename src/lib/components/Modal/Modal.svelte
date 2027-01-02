@@ -31,7 +31,6 @@
         scrollable = config.defaultVariants.scrollable ?? false,
         transition = config.defaultVariants.transition ?? 'scale',
         size = config.defaultVariants.size ?? 'md',
-        fullscreen = false,
         portal = true,
         close: closeProp = true,
         dismissible = true,
@@ -50,7 +49,6 @@
 
     let contentEl = $state<HTMLElement | null>(null)
 
-    const resolvedSize = $derived(fullscreen ? 'full' : size)
     const resolvedTransition = $derived(
         transition === false ? 'none' : transition === true ? 'scale' : transition
     )
@@ -68,7 +66,7 @@
     const variantSlots = $derived(
         modalVariants({
             transition: resolvedTransition,
-            size: resolvedSize,
+            size,
             overlay: showOverlay,
             scrollable
         })

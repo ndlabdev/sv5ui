@@ -85,29 +85,6 @@ describe('Modal', () => {
         })
     })
 
-    // ==================== FULLSCREEN ====================
-
-    describe('fullscreen', () => {
-        it('should apply rounded-lg when not fullscreen', async () => {
-            render(Modal, { open: true, title: 'Test' })
-            await vi.waitFor(() => {
-                const content = getContent()
-                expect(content).not.toBeNull()
-                expect(content!.className).toContain('rounded-lg')
-            })
-        })
-
-        it('should apply inset-0 when fullscreen', async () => {
-            render(Modal, { open: true, title: 'Test', fullscreen: true })
-            await vi.waitFor(() => {
-                const content = getContent()
-                expect(content).not.toBeNull()
-                expect(content!.className).toContain('inset-0')
-                expect(content!.className).not.toContain('rounded-lg')
-            })
-        })
-    })
-
     // ==================== OVERLAY ====================
 
     describe('overlay', () => {
@@ -174,7 +151,7 @@ describe('Modal', () => {
             })
         })
 
-        it('should apply grid centering on overlay when scrollable + not fullscreen', async () => {
+        it('should apply grid centering on overlay when scrollable + not size="full"', async () => {
             render(Modal, { open: true, title: 'Test', scrollable: true })
             await vi.waitFor(() => {
                 const overlay = getOverlay()
@@ -360,19 +337,19 @@ describe('Modal', () => {
     // ==================== COMBINED FEATURES ====================
 
     describe('combined features', () => {
-        it('should render fullscreen + no close button', async () => {
+        it('should render size="full" + no close button', async () => {
             render(Modal, {
                 open: true,
-                title: 'Fullscreen',
+                title: 'Full size',
                 description: 'Full screen modal',
-                fullscreen: true,
+                size: 'full',
                 close: false
             })
             await vi.waitFor(() => {
                 const content = getContent()
                 expect(content).not.toBeNull()
                 expect(content!.className).toContain('inset-0')
-                expect(content!.textContent).toContain('Fullscreen')
+                expect(content!.textContent).toContain('Full size')
                 expect(content!.textContent).toContain('Full screen modal')
             })
             expect(getClose()).toBeNull()
@@ -393,12 +370,12 @@ describe('Modal', () => {
             expect(getOverlay()).toBeNull()
         })
 
-        it('should render scrollable + fullscreen', async () => {
+        it('should render scrollable + size="full"', async () => {
             render(Modal, {
                 open: true,
                 title: 'Scroll Full',
                 scrollable: true,
-                fullscreen: true
+                size: 'full'
             })
             await vi.waitFor(() => {
                 const overlay = getOverlay()
@@ -474,23 +451,7 @@ describe('Modal', () => {
             await vi.waitFor(() => {
                 const content = getContent()
                 expect(content!.className).toMatch(/max-w-lg/)
-            })
-        })
-
-        it('fullscreen prop maps to size="full" for backwards compat', async () => {
-            render(Modal, { open: true, title: 'Test', fullscreen: true })
-            await vi.waitFor(() => {
-                const content = getContent()
-                expect(content!.className).toContain('inset-0')
-            })
-        })
-
-        it('fullscreen overrides explicit size', async () => {
-            render(Modal, { open: true, title: 'Test', fullscreen: true, size: 'sm' })
-            await vi.waitFor(() => {
-                const content = getContent()
-                expect(content!.className).toContain('inset-0')
-                expect(content!.className).not.toMatch(/max-w-md/)
+                expect(content!.className).toMatch(/rounded-lg/)
             })
         })
     })
@@ -651,7 +612,7 @@ describe('Modal centering, #256', () => {
         expect(content.getBoundingClientRect().top).toBe(32)
     })
 
-    it.each([{ scrollable: true }, { fullscreen: true }])(
+    it.each([{ scrollable: true }, { size: 'full' as const }])(
         'does not move the modal with %o',
         async (props) => {
             const content = await openModal(props)
