@@ -4,7 +4,6 @@ import Icon from './Icon.svelte'
 import type { BundledIconCollection } from './icon.types.js'
 import { bundledIcons } from './bundled.js'
 import { registerIcons } from './register.js'
-import { editorIcons } from '../Editor/editor.icons.js'
 import { iconsDefaults } from '../../config.js'
 
 const toNames = (collections: BundledIconCollection[]) =>
@@ -13,17 +12,15 @@ const toNames = (collections: BundledIconCollection[]) =>
     )
 
 const bundledNames = toNames(bundledIcons)
-const editorNames = toNames(editorIcons)
 
 const componentSources = import.meta.glob<string>(
     ['../**/*.{svelte,ts}', '!../**/*.spec.ts', '!../**/*.types.ts'],
     { query: '?raw', import: 'default', eager: true }
 )
 
-const hardCodedNames = (inEditor: boolean) => [
+const hardCodedNames = [
     ...new Set(
         Object.entries(componentSources)
-            .filter(([path]) => path.startsWith('../Editor/') === inEditor)
             .flatMap(([, source]) => source.split('\n'))
             .filter((line) => !/^\s*(\*|\/\/)/.test(line))
             .flatMap((line) => line.match(/(?<=['"`])lucide:[a-z0-9-]+(?=['"`])/g) ?? [])
@@ -41,23 +38,8 @@ describe('Icon SSR', () => {
         })
 
         it('covers every icon hard-coded in a component', () => {
-            const names = hardCodedNames(false)
-
-            expect(names).toContain('lucide:calendar')
-            expect(names.filter((name) => !bundledNames.includes(name))).toEqual([])
-        })
-
-        it('covers every icon hard-coded in the Editor', () => {
-            const names = hardCodedNames(true)
-            const available = [...bundledNames, ...editorNames]
-
-            expect(names).toContain('lucide:bold')
-            expect(names.filter((name) => !available.includes(name))).toEqual([])
-        })
-
-        it('keeps Editor-only icons out of the shared bundle', () => {
-            expect(editorNames.filter((name) => bundledNames.includes(name))).toEqual([])
-            expect(bundledNames).not.toContain('lucide:bold')
+            expect(hardCodedNames).toContain('lucide:calendar')
+            expect(hardCodedNames.filter((name) => !bundledNames.includes(name))).toEqual([])
         })
 
         it.each(bundledNames)('renders %s inline during SSR', (name) => {

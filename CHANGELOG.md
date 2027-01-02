@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Package** — SvelteKit 3 is supported next to SvelteKit 2. The peer range only allowed SvelteKit 2, so `npm install sv5ui` stopped with `ERESOLVE` in an app created with the current `sv create`.
 
+### Removed
+
+- **Editor** — `sv5ui/editor` is gone. Install [`@sv5ui/editor`](https://github.com/ndlabdev/sv5ui-editor), import `Editor` from it, and add `@import '@sv5ui/editor/theme.css'` after the sv5ui theme. Remove the `@tiptap/*` packages and `tiptap-markdown` that `sv5ui/editor` asked for, and import Tiptap from `@sv5ui/editor/tiptap` in extensions of your own, so the app keeps one copy of it. Tables, the drag handle and Markdown output need `npx @sv5ui/editor add tables drag-handle markdown`. `defineConfig({ editor })` works as before. sv5ui now has 8 peer dependencies instead of 26. ([#240](https://github.com/ndlabdev/sv5ui/issues/240))
+
 ### Fixed
 
 - **Link** — a prerendered page with a `Link` no longer fails with `Cannot access url.searchParams on a page with prerendering enabled`. Button, Breadcrumb, Header, Footer, NavigationMenu and User render links through it, so they failed too. While a page is prerendered, `exactQuery` compares with an empty query.

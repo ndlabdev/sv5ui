@@ -9,9 +9,7 @@ const sources = { lucide }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const componentsDir = resolve(root, 'src/lib/components')
-const editorDir = join(componentsDir, 'Editor') + sep
-const sharedOutput = join(componentsDir, 'Icon', 'bundled.ts')
-const editorOutput = join(componentsDir, 'Editor', 'editor.icons.ts')
+const output = join(componentsDir, 'Icon', 'bundled.ts')
 
 const transformDefaults = { left: 0, top: 0, rotate: 0, hFlip: false, vFlip: false }
 
@@ -19,12 +17,7 @@ const iconLiteral = new RegExp(`(['"\`])((?:${Object.keys(sources).join('|')}):[
 const commentLine = /^\s*(\*|\/\*|\/\/|<!--)/
 
 function isScanned(file) {
-    return (
-        /\.(svelte|ts)$/.test(file) &&
-        !/\.(spec|types)\.ts$/.test(file) &&
-        file !== sharedOutput &&
-        file !== editorOutput
-    )
+    return /\.(svelte|ts)$/.test(file) && !/\.(spec|types)\.ts$/.test(file) && file !== output
 }
 
 function hardCodedNames(file) {
@@ -83,11 +76,11 @@ function buildCollections(names) {
     })
 }
 
-function writeCollections(output, exportName, typesPath, names) {
+function writeCollections(names) {
     const collections = buildCollections(names)
-    const contents = `import type { BundledIconCollection } from '${typesPath}'
+    const contents = `import type { BundledIconCollection } from './icon.types.js'
 
-export const ${exportName}: BundledIconCollection[] = ${JSON.stringify(collections)}
+export const bundledIcons: BundledIconCollection[] = ${JSON.stringify(collections)}
 `
 
     writeFileSync(output, contents)
@@ -112,17 +105,6 @@ const files = readdirSync(componentsDir, { recursive: true, withFileTypes: true 
     .map((entry) => join(entry.parentPath, entry.name))
     .filter(isScanned)
 
-const sharedNames = new Set([
-    ...Object.values(iconsDefaults),
-    ...files.filter((file) => !file.startsWith(editorDir)).flatMap(hardCodedNames)
-])
+const names = new Set([...Object.values(iconsDefaults), ...files.flatMap(hardCodedNames)])
 
-const editorNames = new Set(
-    files
-        .filter((file) => file.startsWith(editorDir))
-        .flatMap(hardCodedNames)
-        .filter((name) => !sharedNames.has(name))
-)
-
-writeCollections(sharedOutput, 'bundledIcons', './icon.types.js', sharedNames)
-writeCollections(editorOutput, 'editorIcons', '../Icon/icon.types.js', editorNames)
+writeCollections(names)
